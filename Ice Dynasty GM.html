@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Ice Dynasty GM</title><style>
+:root{--bg:#f4f6f9;--fg:#141a22;--mu:#667085;--cd:#fff;--ln:#d8dde5;--ac:#0b62c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1117;--fg:#e6e9ef;--mu:#8b94a3;--cd:#161b24;--ln:#2a3241;--ac:#4c9aff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1117;--fg:#e6e9ef;--mu:#8b94a3;--cd:#161b24;--ln:#2a3241;--ac:#4c9aff;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+#app{max-width:960px;margin:auto;padding:10px}nav{display:flex;gap:4px;overflow-x:auto;margin-bottom:10px}
+button,select{font:inherit;border:1px solid var(--ln);background:var(--cd);color:var(--fg);border-radius:6px;padding:4px 9px;cursor:pointer}
+.p,.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.c{background:var(--cd);border:1px solid var(--ln);border-radius:8px;padding:10px;margin-bottom:10px}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:3px 7px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--ln)}th,.m{color:var(--mu)}
+.u td{background:rgba(76,154,255,.15)}.cut td{border-bottom:2px solid var(--ac)}.r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}h3{margin:0 0 6px}
+</style></head><body><div id="app"></div><script>
+const $=s=>document.querySelector(s),r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),gs=()=>Math.random()+Math.random()+Math.random()-1.5,ch=a=>a[r(0,a.length-1)],CAP=88,
+CI="Anaheim,Boston,Buffalo,Calgary,Carolina,Chicago,Colorado,Columbus,Dallas,Detroit,Edmonton,Florida,Los Angeles,Minnesota,Montreal,Nashville,New Jersey,NY Islanders,NY Rangers,Ottawa,Philadelphia,Pittsburgh,San Jose,Seattle,St. Louis,Tampa Bay,Toronto,Utah,Vancouver,Vegas,Washington,Winnipeg".split(","),
+EA="Boston,Buffalo,Carolina,Columbus,Detroit,Florida,Montreal,New Jersey,NY Islanders,NY Rangers,Ottawa,Philadelphia,Pittsburgh,Tampa Bay,Toronto,Washington".split(","),
+FN="Jack,Liam,Noah,Ethan,Luke,Owen,Max,Eric,Sam,Nils,Mika,Jonas,Ivan,Alex,Dylan,Cole,Ryan,Tyler,Connor,Aaron,Mats,Viktor,Pavel,Brent,Sean".split(","),
+LN="Smith,Tremblay,Novak,Lindqvist,Petrov,MacKay,Brown,Gagnon,Koval,Berg,Reid,Sorokin,Nyberg,Fisher,Dubois,Larsen,Hart,Moran,Kessler,Volkov,Ward,Olsen,Cote,Bauer,Walsh".split(","),
+NEED={C:5,W:9,D:7,G:2},MIN={C:4,W:8,D:6,G:2};
+let G,T,P,NID=1,tab="home",tv=0,TT=1,msg="",SY=3;
+const sv=()=>{try{G.nid=NID;localStorage.setItem("idgm",JSON.stringify(G))}catch(e){}},
+mkt=o=>Math.round(cl(.775+(o-62)*.3,.775,13)*20)/20,ask=p=>Math.round(mkt(p.ovr)*(p.age>32?.85:1)*20)/20,
+mp=(pos,o,age,tid)=>{o=cl(Math.round(o),42,96);return{id:NID++,n:ch(FN)+" "+ch(LN),pos,age,ovr:o,pot:age<25?cl(o+r(0,(25-age)*3+3),o,96):o,tid,sal:mkt(o),yrs:r(1,5),inj:0,gp:0,g:0,a:0,w:0,ga:0}},
+rost=id=>P.filter(p=>p.tid==id),pay=id=>rost(id).reduce((s,p)=>p.exp?s:s+p.sal,0),
+cmp=(a,b)=>b.pts-a.pts||b.w-a.w||b.gf-b.ga-a.gf+a.ga,news=s=>{G.news.unshift(s);G.news.length=Math.min(G.news.length,25)},
+up=()=>{msg="";sv();draw()},say=m=>{msg=m;sv();draw()},go=t=>{tab=t;msg="";draw()},
+pois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1},
+nm=x=>x?x.n:"-",tov=s=>Math.round(.35*s.F+.25*s.D+.4*s.G);
+function newGame(u){NID=1;T=[];P=[];const SL={C:[81,77,73,69,62],W:[79,77,75,73,71,68,65,62,58],D:[78,75,72,69,65,61,57],G:[79,67]};
+CI.forEach((c,i)=>{T.push({id:i,name:c,conf:EA.includes(c)?0:1,w:0,l:0,o:0,gf:0,ga:0,pts:0});const q=gs()*8;for(const k in SL)SL[k].forEach(b=>P.push(mp(k,b+q+gs()*6,r(19,35),i)))});
+for(let i=0;i<70;i++)P.push(mp(ch(["C","W","W","D","D","G"]),r(48,68),r(20,36),-1));
+G={T,P,u,year:2026,day:0,phase:"reg",log:[],news:["You are the GM of "+CI[u]+". Win the Cup!"],hist:[],own:60};tv=u;TT=(u+1)%32;tab="home";sv()}
+function prep(L){const h=L.filter(p=>!p.inj).sort((x,y)=>y.ovr-x.ovr),f=k=>h.filter(p=>p.pos==k),cs=f("C").slice(0,4),ws=f("W").slice(0,8),ds=f("D").slice(0,6),Gs=f("G"),
+av=(a,n)=>(a.reduce((s,p)=>s+p.ovr,0)+(n-a.length)*45)/n,F=(av(cs,4)*4+av(ws,8)*8)/12,D=av(ds,6),Gv=Gs.length?Gs[0].ovr:40,sk=[...cs,...ws,...ds];let t=0;
+const c=sk.map(p=>t+=Math.pow(p.ovr/60,5)*(p.pos=="D"?.45:1));return{cs,ws,ds,Gs,sk,c,t,F,D,G:Gv,o:F*.7+D*.3,d:Gv*.5+D*.3+F*.2}}
+function pk(S,ex){for(let k=0;k<6;k++){const v=Math.random()*S.t,i=S.c.findIndex(x=>x>=v),p=S.sk[i<0?0:i];if(p&&!ex.includes(p))return p}}
+function credit(S){const s=pk(S,[]);if(!s)return;s.g++;const a=pk(S,[s]);if(a&&Math.random()<.92){a.a++;const b=pk(S,[s,a]);if(b&&Math.random()<.7)b.a++}}
+function play(a,b,A,B){const ea=3*Math.exp((A.o-B.d)/60)*1.04,eb=3*Math.exp((B.o-A.d)/60)/1.04;let x=pois(ea),y=pois(eb),ot=0;if(x==y){ot=1;Math.random()<ea/(ea+eb)?x++:y++}
+const ta=T[a],tb=T[b],win=x>y,W=win?ta:tb,L=win?tb:ta;ta.gf+=x;ta.ga+=y;tb.gf+=y;tb.ga+=x;W.w++;W.pts+=2;ot?(L.o++,L.pts++):L.l++;
+[[A,x,y,win],[B,y,x,!win]].forEach(([S,f,ag,wn])=>{for(let i=0;i<f;i++)credit(S);S.sk.forEach(p=>p.gp++);const k=S.Gs.length>1&&Math.random()>.85?S.Gs[1]:S.Gs[0];if(k){k.gp++;k.ga+=ag;if(wn)k.w++}});
+if(a==G.u||b==G.u){const me=a==G.u,won=me?win:!win;G.log.unshift(`Day ${G.day+1}: ${won?"W":ot?"OTL":"L"} ${me?x:y}-${me?y:x} ${me?"vs":"@"} ${T[me?b:a].name}`);G.log.length=Math.min(G.log.length,10)}}
+function simDay(){if(G.day>=82)return;const ids=T.map(t=>t.id).sort(()=>Math.random()-.5),by={};P.forEach(p=>{if(p.tid>=0)(by[p.tid]=by[p.tid]||[]).push(p)});const S=T.map(t=>prep(by[t.id]||[]));
+for(let i=0;i<32;i+=2)play(ids[i],ids[i+1],S[ids[i]],S[ids[i+1]]);P.forEach(p=>{if(p.inj>0)p.inj--});
+S.forEach(s=>s.sk.forEach(p=>{if(Math.random()<.004){p.inj=r(3,40);if(p.tid==G.u)news(p.n+" injured ("+p.inj+" days)")}}));G.day++;if(G.day==82)poStart()}
+function sim(n){if(G.phase!="reg")return;for(let i=0;i<n&&G.day<82;i++)simDay();up()}
+function poStart(){G.phase="po";const q=c=>T.filter(t=>t.conf==c).sort(cmp).slice(0,8).map(t=>t.id),m=z=>[[0,7],[3,4],[1,6],[2,5]].map(([i,j])=>({a:z[i],b:z[j],wa:0,wb:0})),E=q(0),W=q(1);G.q=[...E,...W];G.po={r:[[...m(E),...m(W)]]};news(G.q.includes(G.u)?"You made the playoffs!":"You missed the playoffs.")}
+function ser(s){const A=prep(rost(s.a)),B=prep(rost(s.b)),ea=3*Math.exp((A.o-B.d)/60),eb=3*Math.exp((B.o-A.d)/60),p=ea/(ea+eb);while(s.wa<4&&s.wb<4)Math.random()<p?s.wa++:s.wb++}
+function simRound(){const R=G.po.r[G.po.r.length-1];R.forEach(ser);if(R.length==1)return end(R[0]);const n=[],w=s=>s.wa>3?s.a:s.b;for(let i=0;i<R.length;i+=2)n.push({a:w(R[i]),b:w(R[i+1]),wa:0,wb:0});G.po.r.push(n);up()}
+function end(f){const win=f.wa>3?f.a:f.b,ru=f.wa>3?f.b:f.a,pt=p=>p.g+p.a,top=(a,fn)=>a.reduce((m,p)=>fn(p)>fn(m)?p:m,a[0]),nn=p=>p?p.n+" ("+T[p.tid].name+")":"-",
+sk=P.filter(p=>p.tid>=0&&p.pos!="G"&&p.gp>0),gk=P.filter(p=>p.pos=="G"&&p.gp>=30&&p.tid>=0),ar=top(sk,pt),rk=top(sk,p=>p.g),no=top(sk.filter(p=>p.pos=="D"),pt),hr=top(sk,p=>pt(p)+T[p.tid].pts/8),vz=top(gk,p=>p.w);
+G.hist.unshift({y:G.year+"-"+String(G.year+1).slice(2),c:T[win].name,ru:T[ru].name,aw:["Hart "+nn(hr),"Art Ross "+nn(ar)+" "+(ar?pt(ar):""),"Rocket Richard "+nn(rk)+" "+(rk?rk.g:"")+"G","Norris "+nn(no),"Vezina "+nn(vz)]});
+const w=G.po.r.flat().filter(s=>s.a==G.u&&s.wa>3||s.b==G.u&&s.wb>3).length;G.own=cl(G.own+(G.q.includes(G.u)?5+4*w:-12),0,100);if(G.own<15)G.fired=1;
+news(T[win].name+" win the Stanley Cup!");
+P.forEach(p=>{p.age++;const d=p.age<=24?Math.max(0,Math.min(p.pot-p.ovr,r(0,5))):p.age<=29?r(-2,2):p.age<=32?r(-4,1):r(-6,0);p.ovr=cl(p.ovr+d,40,97);p.pot=p.age<25?cl(Math.max(p.ovr,p.pot+r(-3,2)),p.ovr,97):p.ovr;p.gp=p.g=p.a=p.w=p.ga=p.inj=0});
+G.P=P=P.filter(p=>{const x=p.age>=34&&Math.random()<(p.age-33)*.15+Math.max(0,68-p.ovr)*.01;if(x&&p.tid==G.u)news(p.n+" retired.");return!x});
+for(let i=0;i<100;i++){const pot=cl(Math.round(64+(100-i)/100*26+gs()*8),60,95),q=mp(ch(["C","C","W","W","W","D","D","G"]),pot-r(18,30),18,-3);q.pot=pot;q.sc=pot+r(-6,6);P.push(q)}
+const o=T.slice().sort((a,b)=>a.pts-b.pts).map(t=>t.id);G.dr={o:[...o,...o,...o],i:0};G.phase="draft";up()}
+function ap(id){const d=G.dr,t=d.o[d.i],q=id?P.find(p=>p.id==id):P.filter(p=>p.tid==-3).sort((a,b)=>b.pot-a.pot)[0];q.tid=t;q.sal=.9;q.yrs=4;d.i++;if(t==G.u)news("Drafted "+q.n+" ("+q.pos+", OVR "+q.ovr+")")}
+function toUser(){const d=G.dr;while(d.i<d.o.length&&d.o[d.i]!=G.u)ap()}
+function pickD(id){ap(id);toUser();up()}
+function finDraft(){while(G.dr.i<G.dr.o.length)ap();P.filter(p=>p.tid==-3).forEach(p=>p.tid=-1);P.forEach(p=>{if(p.tid>=0){p.yrs--;if(p.yrs<=0){if(p.tid==G.u)p.exp=1;else if(Math.random()<(p.ovr>=68?.8:p.ovr>=58?.5:.2)){p.yrs=r(1,5);p.sal=mkt(p.ovr)}else p.tid=-1}}});G.phase="resign";up()}
+function toFA(){P.forEach(p=>{if(p.exp){p.tid=-1;delete p.exp}});G.phase="fa";G.faw=0;up()}
+function faPass(){T.filter(t=>t.id!=G.u).sort(()=>Math.random()-.5).forEach(t=>{const L=rost(t.id);if(L.length>=26)return;const f=P.filter(p=>p.tid==-1).sort((a,b)=>b.ovr-a.ovr).find(p=>L.filter(x=>x.pos==p.pos).length<NEED[p.pos]&&pay(t.id)+ask(p)<=CAP);if(f){f.tid=t.id;f.sal=ask(f);f.yrs=r(1,4)}})}
+function faWeek(){faPass();G.faw++;up()}
+function newSeason(){if(rost(G.u).length>30)return say("Roster is over 30. Release players first.");for(let i=0;i<8;i++)faPass();
+T.forEach(t=>{if(t.id==G.u)return;const L=rost(t.id).sort((a,b)=>a.ovr-b.ovr);while(L.length>28)L.shift().tid=-1;for(const k in MIN)while(rost(t.id).filter(p=>p.pos==k).length<MIN[k]){const f=P.filter(p=>p.tid==-1&&p.pos==k).sort((a,b)=>b.ovr-a.ovr)[0];if(!f)break;f.tid=t.id;f.sal=ask(f);f.yrs=2}});
+T.forEach(t=>t.w=t.l=t.o=t.gf=t.ga=t.pts=0);G.year++;G.day=0;G.phase="reg";G.po=null;G.log=[];news("The "+G.year+"-"+String(G.year+1).slice(2)+" season begins.");up()}
+function sign(id){const p=P.find(x=>x.id==id),a=ask(p);if(pay(G.u)+a>CAP)return say("Not enough cap space.");if(rost(G.u).length>=30)return say("Roster is full (30).");p.tid=G.u;p.sal=a;p.yrs=SY;say("Signed "+p.n+" for $"+a.toFixed(2)+"M x "+SY+"y.")}
+function resign(id){const p=P.find(x=>x.id==id),a=ask(p);if(pay(G.u)+a>CAP)return say("Not enough cap space.");p.sal=a;p.yrs=SY;delete p.exp;say("Re-signed "+p.n+".")}
+function rel(id){const p=P.find(x=>x.id==id);p.tid=-1;say("Released "+p.n+".")}
+function trade(){const A=[...document.querySelectorAll(".mi:checked")].map(x=>P.find(p=>p.id==x.value)),B=[...document.querySelectorAll(".ti:checked")].map(x=>P.find(p=>p.id==x.value));if(!A.length&&!B.length)return;
+if(G.phase=="po"||G.phase=="draft"||G.phase=="reg"&&G.day>60)return say("Trades are closed (deadline day 60; none during playoffs or the draft).");
+const v=p=>Math.pow(Math.max(0,(p.age<24?p.ovr*.6+p.pot*.4:p.ovr)-52),2.1)/10*(p.age>30?Math.max(.3,1-(p.age-30)*.12):1)*(1+(mkt(p.ovr)-p.sal)/25),S=a=>a.reduce((s,p)=>s+v(p),0),$$=a=>a.reduce((s,p)=>s+p.sal,0),
+ok=(id,out,inn)=>{const n=rost(id).length-out.length+inn.length,a=pay(id),b=a-$$(out)+$$(inn);return n>=18&&n<=30&&(b<=CAP||b<=a)};
+if(!ok(G.u,A,B))return say("Your cap or roster size (18-30) would break.");if(!ok(TT,B,A))return say(T[TT].name+" cannot fit that (cap or roster).");
+const sa=S(A),sb=S(B);if(sa<sb*1.1)return say("Rejected: "+T[TT].name+" values your offer at "+Math.round(sa/Math.max(sb,.01)*100)+"% of what they give.");
+A.forEach(p=>p.tid=TT);B.forEach(p=>p.tid=G.u);say("Trade accepted!")}
+const tb=(h,rows)=>`<div class=sc><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.join("")}</table></div>`,
+pr=(p,x="")=>`<tr><td>${p.n}</td><td>${p.pos}</td><td>${p.age}</td><td>${p.ovr}</td><td>${p.pot}</td><td>${p.sal.toFixed(2)}</td><td>${p.yrs}</td><td>${p.inj?"inj "+p.inj+"d":""}</td><td>${p.pos=="G"?p.w+"W "+(p.gp?(p.ga/p.gp).toFixed(2):"-"):p.g+"-"+p.a+"-"+(p.g+p.a)}</td><td>${x}</td></tr>`,
+PH=["Name","Pos","Age","OVR","POT","$M","Yrs","","Stats",""],
+opts=(s,ex)=>T.filter(t=>t.id!=ex).map(t=>`<option value=${t.id} ${t.id==s?"selected":""}>${t.name}</option>`).join(""),
+yrsel=`<select onchange="SY=+this.value">${[1,2,3,4,5].map(i=>`<option ${i==SY?"selected":""}>${i}</option>`).join("")}</select>`;
+function homeV(){const p=G.phase,t=T[G.u],B=(f,l,c="")=>`<button class="${c}" onclick="${f}">${l}</button>`,
+b=p=="reg"?B("sim(1)","1 day")+B("sim(7)","1 week")+B("sim(30)","1 month")+B("sim(82)","To playoffs","p"):p=="po"?B("simRound()","Sim round","p"):p=="draft"?B("toUser();up()","Sim to my pick")+B("finDraft()","Finish draft","p"):p=="resign"?B("toFA()","Finish re-signings, open free agency","p"):(G.faw<4?B("faWeek()","Advance FA week "+(G.faw+1)+"/4"):"")+B("newSeason()","Start new season","p");
+return `<div class=c><h3>${{reg:"Regular season, day "+G.day+"/82",po:"Stanley Cup Playoffs",draft:"Entry Draft",resign:"Re-sign window",fa:"Free agency"}[p]}</h3><div class=r>${b}</div></div>
+<div class=c><h3>${t.name}: ${t.w}-${t.l}-${t.o}, ${t.pts} pts</h3><span class=m>Owner confidence ${G.own}/100 · Payroll $${pay(G.u).toFixed(1)}M of $${CAP}M · Roster ${rost(G.u).length}</span>${G.fired?"<p><b>The owner has fired you.</b> Start a new game below.</p>":""}</div>
+<div class=c><h3>News</h3>${G.news.map(n=>"<div>"+n+"</div>").join("")}</div><div class=c><h3>Recent games</h3>${G.log.map(n=>"<div>"+n+"</div>").join("")||"<span class=m>None yet.</span>"}</div>
+<button onclick="localStorage.removeItem('idgm');G=null;draw()">New game</button>`}
+const standV=()=>[0,1].map(c=>`<div class=c><h3>${c?"Western":"Eastern"} Conference</h3>${tb(["#","Team","GP","W","L","OT","PTS","GF","GA"],T.filter(t=>t.conf==c).sort(cmp).map((t,i)=>`<tr class="${t.id==G.u?"u ":""}${i==7?"cut":""}"><td>${i+1}</td><td>${t.name}</td><td>${t.w+t.l+t.o}</td><td>${t.w}</td><td>${t.l}</td><td>${t.o}</td><td>${t.pts}</td><td>${t.gf}</td><td>${t.ga}</td></tr>`))}</div>`).join("");
+function rosterV(){const L=rost(tv),s=prep(L),me=tv==G.u,o={C:0,W:1,D:2,G:3};L.sort((a,b)=>o[a.pos]-o[b.pos]||b.ovr-a.ovr);
+return `<div class=c><div class=r><select onchange="tv=+this.value;draw()">${opts(tv)}</select><span>OVR ${tov(s)} · F ${s.F|0} D ${s.D|0} G ${s.G|0} · $${pay(tv).toFixed(1)}M / ${CAP}M · ${L.length} players</span></div></div>`+tb(PH,L.map(p=>pr(p,me?`<button onclick="rel(${p.id})">Release</button>`:"")))
++`<div class=c style="margin-top:10px"><h3>Lines</h3>${[0,1,2,3].map(i=>`F${i+1}: ${nm(s.ws[2*i])} – ${nm(s.cs[i])} – ${nm(s.ws[2*i+1])}`).join("<br>")}<br>${[0,1,2].map(i=>`D${i+1}: ${nm(s.ds[2*i])} – ${nm(s.ds[2*i+1])}`).join("<br>")}<br>G: ${nm(s.Gs[0])} / ${nm(s.Gs[1])}</div>`}
+const poV=()=>G.po?G.po.r.map((R,i)=>`<div class=c><h3>${["Round 1","Round 2","Conference Finals","Stanley Cup Final"][i]}</h3>${R.map(s=>`<div>${T[s.a].name} ${s.wa}-${s.wb} ${T[s.b].name}</div>`).join("")}</div>`).join(""):`<div class=c>Playoffs start after game 82. Top 8 in each conference qualify.</div>`,
+trV=()=>{const col=(id,c)=>tb(["","Name","Pos","Age","OVR","POT","$M","Yrs"],rost(id).sort((a,b)=>b.ovr-a.ovr).map(p=>`<tr><td><input type=checkbox class=${c} value=${p.id}></td><td>${p.n}</td><td>${p.pos}</td><td>${p.age}</td><td>${p.ovr}</td><td>${p.pot}</td><td>${p.sal.toFixed(2)}</td><td>${p.yrs}</td></tr>`));
+return `<div class=c><div class=r>Trade with <select onchange="TT=+this.value;draw()">${opts(TT,G.u)}</select><button class=p onclick="trade()">Propose trade</button></div><span class=m>Check players on both sides. The AI wants to win the value exchange. Deadline: day 60.</span></div><div class=c><h3>Your players</h3>${col(G.u,"mi")}</div><div class=c><h3>${T[TT].name} players</h3>${col(TT,"ti")}</div>`},
+mkV=()=>{const p=G.phase;if(p=="draft"){const d=G.dr,mine=d.o[d.i]==G.u,pool=P.filter(x=>x.tid==-3).sort((a,b)=>b.sc-a.sc).slice(0,40);return `<div class=c>Pick ${Math.min(d.i+1,96)} of 96 (round ${Math.min(3,Math.floor(d.i/32)+1)}). ${mine?"<b>You are on the clock!</b>":"Use Sim to my pick on Home."} Scouted POT is an estimate.</div>`+tb(["Name","Pos","OVR","Scouted POT",""],pool.map(x=>`<tr><td>${x.n}</td><td>${x.pos}</td><td>${x.ovr}</td><td>${x.sc}</td><td>${mine?`<button onclick="pickD(${x.id})">Draft</button>`:""}</td></tr>`))}
+if(p=="resign")return `<div class=c>Expiring contracts. Contract length ${yrsel}</div>`+tb(["Name","Pos","Age","OVR","POT","Ask $M",""],rost(G.u).filter(x=>x.exp).map(x=>`<tr><td>${x.n}</td><td>${x.pos}</td><td>${x.age}</td><td>${x.ovr}</td><td>${x.pot}</td><td>${ask(x).toFixed(2)}</td><td><button onclick="resign(${x.id})">Re-sign</button></td></tr>`));
+if(p=="po")return `<div class=c>Free agency reopens after the playoffs.</div>`;
+return `<div class=c>Free agents. Contract length ${yrsel} · Cap space $${(CAP-pay(G.u)).toFixed(1)}M</div>`+tb(["Name","Pos","Age","OVR","POT","Ask $M",""],P.filter(x=>x.tid==-1).sort((a,b)=>b.ovr-a.ovr).slice(0,40).map(x=>`<tr><td>${x.n}</td><td>${x.pos}</td><td>${x.age}</td><td>${x.ovr}</td><td>${x.pot}</td><td>${ask(x).toFixed(2)}</td><td><button onclick="sign(${x.id})">Sign</button></td></tr>`))},
+leadV=()=>{const S=P.filter(p=>p.tid>=0&&p.pos!="G"&&p.gp>0),Gl=P.filter(p=>p.tid>=0&&p.pos=="G"&&p.gp>0),L=(t,a,f)=>`<div class=c><h3>${t}</h3>${tb(["Player","Team","Pos","GP","G","A","P","W"],a.slice().sort((x,y)=>f(y)-f(x)).slice(0,10).map(p=>`<tr><td>${p.n}</td><td>${T[p.tid].name}</td><td>${p.pos}</td><td>${p.gp}</td><td>${p.g}</td><td>${p.a}</td><td>${p.g+p.a}</td><td>${p.w}</td></tr>`))}</div>`;return L("Points",S,p=>p.g+p.a)+L("Goals",S,p=>p.g)+L("Goalie wins",Gl,p=>p.w)},
+histV=()=>G.hist.map(h=>`<div class=c><h3>${h.y}: ${h.c} (def. ${h.ru})</h3><span class=m>${h.aw.join(" · ")}</span></div>`).join("")||`<div class=c>No seasons completed yet.</div>`,
+TABS=[["home","Home",homeV],["roster","Rosters",rosterV],["table","Standings",standV],["po","Playoffs",poV],["trade","Trades",trV],["mkt","Market",mkV],["lead","Leaders",leadV],["hist","History",histV]];
+function draw(){const A=$("#app");if(!G){A.innerHTML=`<div class=c><h3>Ice Dynasty GM</h3><p>An NHL franchise sim: 32 teams, 82-game seasons, playoffs, salary cap, trades, draft, re-signing, free agency, aging and retirement.</p><div class=r><select id=ts>${opts(10)}</select><button class=p onclick="newGame(+$('#ts').value);draw()">Start career</button></div></div>`;return}
+A.innerHTML=(msg?`<div class=c><b>${msg}</b></div>`:"")+`<nav>${TABS.map(([k,l])=>`<button class="${k==tab?"on":""}" onclick="go('${k}')">${l}</button>`).join("")}</nav>`+TABS.find(x=>x[0]==tab)[2]()}
+try{const s=localStorage.getItem("idgm");if(s){G=JSON.parse(s);T=G.T;P=G.P;NID=G.nid||99999;tv=G.u;TT=(G.u+1)%32}}catch(e){G=null}
+draw();
+</script></body></html>
